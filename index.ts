@@ -1,1 +1,1 @@
-import "./2.ts";
+import "./4.ts";
