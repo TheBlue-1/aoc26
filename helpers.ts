@@ -22,3 +22,29 @@ export function getInputs() {
     });
   });
 }
+
+export function allCombinationsOfLength<T>(
+  values: T[],
+  length: number,
+  includeSmaller = false,
+): T[][] {
+  if (length === 0) return [];
+  const result: T[][] = [];
+
+  const before = allCombinationsOfLength(values, length - 1);
+
+  for (const value of values) {
+    if (length === 1) {
+      result.push([value]);
+      continue;
+    }
+    for (const b of before) {
+      result.push([value, ...b]);
+    }
+  }
+  if (includeSmaller) {
+    result.push(...allCombinationsOfLength(values, length - 1, true));
+  }
+
+  return result;
+}
