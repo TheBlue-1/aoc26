@@ -8,6 +8,7 @@ const posRegex = /^([^ ]+) is at (\d+),(\d+)$/;
 const relRegex = /^([^ ]+) is ((?:\+|-)\d+),((?:\+|-)\d+) from ([^ ]+)$/;
 const betRegex = /^([^ ]+) is between ([^ ]+) and ([^ ]+)$/;
 const betweens: [string, string, string][] = [];
+const rels: [string, string, string][] = [];
 
 for (const input of inputs) {
   const posMatch = input.match(posRegex);
@@ -72,6 +73,7 @@ function createPosResolver(res: RegExpMatchArray) {
   add(res[1]!, 0, () => [Number(res[2]), Number(res[3])]);
 }
 function createRelResolver(res: RegExpMatchArray) {
+  rels.push([res[1]!, res[2] + "," + res[3], res[4]!]);
   add(res[1]!, 1, () => {
     const anchor = resolve(res[4]!);
     if (!anchor) return undefined;
@@ -135,10 +137,8 @@ function easyResolve(key: string) {
 
 let eq: [string, string][] = [];
 let creations: [string, string, string, string][] = [];
-let newBetweens: [string, string, string][] = [];
 for (let i = 0; i < betweens.length; i++) {
   const current = betweens[i]!;
-  const currentCreations = [...creations];
   for (let j = i + 1; j < betweens.length; j++) {
     const match = betweens[j]!;
 
@@ -147,6 +147,18 @@ for (let i = 0; i < betweens.length; i++) {
       (match[2] == current[0] && match[0] === current[2])
     ) {
       eq.push([match[1], current[1]]);
+    }
+    if (match[0] == current[0] && match[1] === current[1]) {
+      eq.push([match[2], current[2]]);
+    }
+    if (match[2] == current[2] && match[1] === current[1]) {
+      eq.push([match[0], current[0]]);
+    }
+    if (match[2] == current[0] && match[1] === current[1]) {
+      eq.push([match[0], current[2]]);
+    }
+    if (match[0] == current[2] && match[1] === current[1]) {
+      eq.push([match[2], current[0]]);
     }
 
     if (match[0] === current[1] && current[0] === match[1])
@@ -158,15 +170,15 @@ for (let i = 0; i < betweens.length; i++) {
     if (match[2] === current[1] && current[0] === match[1])
       creations.push([current[2], current[1], match[1], match[0]]);
   }
-  for (const cr of currentCreations) {
-    if (cr[0] === current[1] && current[0] === cr[1])
-      newBetweens.push([current[2], current[0], cr[3]]);
-    // if (cr[2] === current[1] && current[2] === cr[1])
-    //   creations.push([current[0], current[1], cr[1], cr[0]]);
-    // if (cr[0] === current[1] && current[2] === cr[1])
-    //   creations.push([current[0], current[1], cr[1], cr[2]]);
-    // if (cr[2] === current[1] && current[0] === cr[1])
-    //   creations.push([current[2], current[1], cr[1], cr[0]]);
+}
+
+for (let i = 0; i < rels.length; i++) {
+  const current = rels[i]!;
+  for (let j = i + 1; j < rels.length; j++) {
+    const match = rels[j]!;
+    if (current[1] === match[1] && current[2] === match[2]) {
+      eq.push([current[0], match[0]]);
+    }
   }
 }
 
@@ -208,12 +220,14 @@ do {
     if (res) keys.delete(key);
   }
 } while (keys.size != lastKeysLength);
-console.log(keys.size, results.get("X"));
+console.log(keys.size);
 
-// console.log("Shovel coords", resolve("SHOVEL"));
-// console.log("X coords", resolve("X"));
+console.log("Shovel coords", resolve("SHOVEL"));
+console.log("X coords", resolve("X"));
 
 // maybe chain betweens a - b - c - d (abc,bcd) with only a and d or a -- b -- c - d - e with a and e (abc,cde)
 //                  a - b - c
 //                      b - c - d
 //                          c - d - e
+
+// could calculate relatives to see if they result in 0,0 somewhere to find more eqs
