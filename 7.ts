@@ -169,11 +169,22 @@ for (let i = 0; i < betweens.length; i++) {
       creations.push([current[0], current[1], match[1], match[2]]);
     if (match[2] === current[1] && current[0] === match[1])
       creations.push([current[2], current[1], match[1], match[0]]);
+
+    if (match[0] === current[1] && current[0] === match[2]) console.log("dds");
+    if (match[0] === current[1] && current[2] === match[2]) console.log("dds");
+    if (match[0] === current[0] && current[1] === match[2]) console.log("dds");
+    if (match[0] === current[2] && current[1] === match[2]) console.log("dds");
+
+    if (current[0] === match[1] && match[0] === current[2]) console.log("dds");
+    if (current[0] === match[1] && match[2] === current[2]) console.log("dds");
+    if (current[0] === match[0] && match[1] === current[2]) console.log("dds");
+    if (current[0] === match[2] && match[1] === current[2]) console.log("dds");
   }
 }
 
 for (let i = 0; i < rels.length; i++) {
   const current = rels[i]!;
+
   for (let j = i + 1; j < rels.length; j++) {
     const match = rels[j]!;
     if (current[1] === match[1] && current[2] === match[2]) {
@@ -231,3 +242,14 @@ console.log("X coords", resolve("X"));
 //                          c - d - e
 
 // could calculate relatives to see if they result in 0,0 somewhere to find more eqs
+
+// X is between A and B
+// D is between A and C
+// E is between B and C
+// B is +2,-1 from D
+// A is -1,+2 from E
+// C is at 0,0
+
+// x 1,1
+// A 0,2
+// B 2,0
