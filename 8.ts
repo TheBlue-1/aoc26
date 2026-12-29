@@ -10,7 +10,8 @@ const length = Number(mapped[2]);
 function reverseSumtorial(num: number) {
   let c = 0,
     i = 0;
-  for (; c <= num; i++) {
+  for (; c <= num; ) {
+    i++;
     c += i;
   }
 
@@ -25,8 +26,6 @@ for (let i = 0; i < 10; i++) {
 }
 
 function askForPart(position: number, l = length): string {
-  console.log("ask", position, l);
-
   if (prepared.length > position + l)
     return prepared.slice(position, position + l);
 
@@ -38,20 +37,14 @@ function askForPart(position: number, l = length): string {
   const lengthAvailable = sectionEnd - normalizedPosition;
   let rest = "";
   if (l > lengthAvailable) {
-    console.log("c1", lengthAvailable);
     rest = askForPart(position + lengthAvailable, l - lengthAvailable);
   }
 
-  console.log("c2", positionDepth, padding);
-  const neededPart = askForPart(
-    positionDepth * 2 - padding - l,
-    Math.min(l, lengthAvailable),
-  );
+  const nextL = Math.min(l, lengthAvailable);
+  const neededPart = askForPart(positionDepth * 2 - padding - nextL - 1, nextL);
   const value = [...neededPart].reverse().join("");
   return value + rest;
 }
 
 console.log("pw:", askForPart(start));
-// console.log("magic pw:", askForPart(start + magicNumber));
-// dfkhtpfbdhtpvkpf
-// dhtpfkhtpfbdhtpv
+console.log("magic pw:", askForPart(start + magicNumber));
