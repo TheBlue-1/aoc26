@@ -2,8 +2,7 @@ import { allCombinationsOfLength, getInputs } from "./helpers";
 
 // thanks aoc for switching seperator...
 const inputs = (await getInputs())[0]!.split(" ");
-console.log("Inputs:", inputs);
-const operators = [];
+const operators: ((value: number) => number)[] = [];
 
 for (const input of [...new Set(inputs)]) {
   const withoutBrackets = input.slice(1, -1);
@@ -41,13 +40,28 @@ for (const entry of possibleEntries) {
   for (const operator of entry) {
     value = operator(value);
   }
-  console.log("v", value, entry);
   results.add(value);
 }
 
 const sum = [...results].reduce((acc, val) => acc + val, 0);
+console.log("Sum of all possible results after 3 ops:", sum);
 
-console.log("Sum of all possible results:", sum);
+const part2Results = new Set<number>();
+
+function allOperatorsFrom(num: number) {
+  if (num >= 10000) return;
+  if (part2Results.has(num)) return;
+  part2Results.add(num);
+
+  for (const operator of operators) {
+    allOperatorsFrom(operator(num));
+  }
+}
+
+allOperatorsFrom(0);
+
+const part2Sum = [...part2Results].reduce((acc, val) => acc + val, 0);
+console.log("Sum of all possible results with 4 diggis:", part2Sum);
 
 function generateWriter(num: number) {
   const f = (value: number) => {
@@ -84,7 +98,7 @@ function generateDivider(num: number) {
 
 function generateSwitch(num: number, otherNum: number) {
   const f = (value: number) => {
-    return Number(("" + value).replace("" + num, "" + otherNum));
+    return Number(("" + value).replaceAll("" + num, "" + otherNum));
   };
   Object.defineProperty(f, "name", {
     value: `switch(${num}->${otherNum})`,
