@@ -1,6 +1,6 @@
 import readline from "node:readline/promises";
 
-export function getInputs() {
+export function getInputs(doubleNewLineToFinish = false) {
   const rl = readline.createInterface({
     input: process.stdin,
     output: process.stdout,
@@ -11,13 +11,16 @@ export function getInputs() {
 
   const input: string[] = [];
 
+  let lastLine = "";
+
   return new Promise<string[]>((resolve) => {
     rl.on("line", function (cmd) {
-      if (cmd === "") {
+      if (cmd === "" && (lastLine === "" || !doubleNewLineToFinish)) {
         resolve(input);
         rl.close();
         return;
       }
+      lastLine = cmd;
       input.push(cmd);
     });
   });
