@@ -41,7 +41,7 @@ function askForPart(position: number, l = length): string {
   }
 
   const nextL = Math.min(l, lengthAvailable);
-  const neededPart = askForPart(positionDepth * 2 - padding - nextL - 1, nextL);
+  const neededPart = askForPart(positionDepth * 2 - padding - nextL - 1, nextL); // mistake was not to do -1 for non 0 index
   const value = [...neededPart].reverse().join("");
   return value + rest;
 }
